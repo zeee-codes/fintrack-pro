@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack Pro - Enterprise Personal Finance Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f5ff',
+                            100: '#e0ebff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e4e4e7;
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4d4d8;
+        }
+    </style>
+</head>
+<body class="h-full bg-zinc-50 text-zinc-900 dark:bg-[#0f0f11] dark:text-zinc-100 transition-colors duration-200">
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-100 dark:bg-[#09090b] px-4">
+        <div class="w-full max-w-md bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-2xl flex flex-col gap-6 relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl"></div>
+            
+            <div class="flex flex-col items-center text-center gap-2 relative">
+                <div class="w-14 h-14 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg shadow-blue-500/20">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight mt-3">Welcome to FinTrack Pro</h2>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">Sign in to manage your enterprise personal finances.</p>
+            </div>
+
+            <form id="loginForm" class="flex flex-col gap-4 relative">
+                <div class="flex flex-col gap-1.5">
+                    <label for="usernameInput" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Display Name</label>
+                    <div class="relative">
+                        <i class="fa-regular fa-user absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+                        <input type="text" id="usernameInput" value="zaidsayyed" required
+                            class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 pl-11 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                    </div>
+                </div>
+                
+                <div class="flex flex-col gap-1.5">
+                    <label for="passwordInput" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Password (Any password works)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+                        <input type="password" id="passwordInput" value="••••••••" required
+                            class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 pl-11 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                    </div>
+                </div>
+
+                <button type="submit" 
+                    class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold py-3.5 rounded-xl transition shadow-lg shadow-blue-500/10 flex items-center justify-center gap-2 mt-2">
+                    <span>Access Dashboard</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="appContainer" class="hidden h-screen flex overflow-hidden">
+        
+        <!-- SIDEBAR -->
+        <aside class="w-64 bg-white dark:bg-[#18181b] border-r border-zinc-200 dark:border-zinc-800 flex flex-col justify-between p-5 flex-shrink-0 transition-colors duration-200">
+            <div class="flex flex-col gap-6">
+                <!-- LOGO HEADER -->
+                <div class="flex items-center gap-3 px-1">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white text-lg shadow-md shadow-blue-500/10">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight leading-none text-zinc-900 dark:text-white">FinTrack Pro</h1>
+                        <span class="text-[10px] text-blue-600 dark:text-blue-400 font-semibold tracking-wider uppercase">Enterprise Finance</span>
+                    </div>
+                </div>
+
+                <!-- NAVIGATION -->
+                <nav class="flex flex-col gap-1.5 mt-2">
+                    <button id="navDashboard" class="flex items-center gap-3.5 w-full px-4 py-3 rounded-xl font-semibold text-sm transition text-left bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
+                        <i class="fa-solid fa-table-cells-large text-base"></i>
+                        <span>Dashboard</span>
+                    </button>
+
+                    <button id="navSettings" class="flex items-center gap-3.5 w-full px-4 py-3 rounded-xl font-semibold text-sm transition text-left text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/40">
+                        <i class="fa-solid fa-gear text-base"></i>
+                        <span>Settings</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- ADD TRANSACTION & LOGOUT CONTAINER -->
+            <div class="flex flex-col gap-3">
+                <button id="openModalBtn" class="flex items-center justify-center gap-2 w-full bg-zinc-900 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold py-3 px-4 rounded-xl transition shadow-md">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span class="text-sm">Add Transaction</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- TOP HEADER -->
+            <header class="h-16 bg-white dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-end px-8 justify-between flex-shrink-0 transition-colors duration-200">
+                <div class="flex items-center gap-2">
+                    <span id="pageTitle" class="text-base font-semibold text-zinc-500 dark:text-zinc-400">Enterprise Overview</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 px-3 py-1.5 rounded-xl">
+                        <div class="w-6 h-6 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-bold">
+                            <i class="fa-regular fa-user"></i>
+                        </div>
+                        <span id="headerUsername" class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">zaidsayyed</span>
+                    </div>
+                    <button id="logoutBtn" class="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 font-semibold text-xs transition border border-zinc-200 dark:border-zinc-800/85 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- PAGES CONTENT -->
+            <div class="flex-1 overflow-y-auto p-8">
+                
+                <!-- DASHBOARD PAGE -->
+                <div id="pageDashboard" class="flex flex-col gap-8">
+                    <!-- Title block -->
+                    <div class="flex flex-col gap-1">
+                        <h2 class="text-3xl font-bold tracking-tight">Financial Overview</h2>
+                        <p class="text-sm text-zinc-500 dark:text-zinc-400 font-medium">Real-time tracking application</p>
+                    </div>
+
+                    <!-- STATS CARDS -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                        <!-- Current Balance -->
+                        <div class="bg-white dark:bg-[#18181b] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 shadow-sm flex flex-col gap-4 transition-colors duration-200">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg shadow-sm">
+                                <i class="fa-solid fa-building-columns"></i>
+                            </div>
+                            <div class="flex flex-col gap-0.5">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Current Balance</span>
+                                <span id="cardBalance" class="text-2xl font-bold tracking-tight">$0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Total Income -->
+                        <div class="bg-white dark:bg-[#18181b] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 shadow-sm flex flex-col gap-4 transition-colors duration-200">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shadow-sm">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                            </div>
+                            <div class="flex flex-col gap-0.5">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Total Income</span>
+                                <span id="cardIncome" class="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">$0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Total Expense -->
+                        <div class="bg-white dark:bg-[#18181b] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 shadow-sm flex flex-col gap-4 transition-colors duration-200">
+                            <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg shadow-sm">
+                                <i class="fa-solid fa-arrow-trend-down"></i>
+                            </div>
+                            <div class="flex flex-col gap-0.5">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Total Expense</span>
+                                <span id="cardExpense" class="text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400">$0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Total Transactions -->
+                        <div class="bg-white dark:bg-[#18181b] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 shadow-sm flex flex-col gap-4 transition-colors duration-200">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg shadow-sm">
+                                <i class="fa-solid fa-piggy-bank"></i>
+                            </div>
+                            <div class="flex flex-col gap-0.5">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Total Transactions</span>
+                                <span id="cardTransactions" class="text-2xl font-bold tracking-tight">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CHART AND PREFERENCES -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                        <!-- Chart block -->
+                        <div class="lg:col-span-2 bg-white dark:bg-[#18181b] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 shadow-sm flex flex-col gap-6 transition-colors duration-200">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-bold">Cash Flow Analysis</h3>
+                                <span class="text-xs text-zinc-400 dark:text-zinc-500">Income vs Expenses over time</span>
+                            </div>
+                            <div class="relative w-full h-[280px]">
+                                <canvas id="cashFlowChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Preferences card -->
+                        <div class="bg-white dark:bg-[#18181b] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 shadow-sm flex flex-col gap-6 transition-colors duration-200">
+                            <h3 class="text-lg font-bold">Preferences</h3>
+                            
+                            <div class="flex items-center justify-between py-2">
+                                <span class="font-medium text-zinc-700 dark:text-zinc-300 text-sm">Dark Mode</span>
+                                <button id="darkModeToggle" class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-zinc-200 dark:bg-blue-600">
+                                    <span class="translate-x-0 dark:translate-x-5 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+                                </button>
+                            </div>
+
+                            <hr class="border-zinc-200 dark:border-zinc-800">
+
+                            <button id="resetDataBtn" class="w-full bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-950 font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                                <span class="text-sm">Reset All Data</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TRANSACTION TABLE BLOCK -->
+                    <div class="bg-white dark:bg-[#18181b] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 shadow-sm flex flex-col gap-6 transition-colors duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <h3 class="text-lg font-bold">All Transactions</h3>
+                            
+                            <div class="flex flex-wrap items-center gap-3">
+                                <!-- Search bar -->
+                                <div class="relative w-64">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+                                    <input type="text" id="tableSearch" placeholder="Search transactions..."
+                                        class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-2 pl-9 pr-4 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                                </div>
+                                
+                                <!-- Filter -->
+                                <select id="tableFilter" class="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-2 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                                    <option value="all">All Types</option>
+                                    <option value="income">Income Only</option>
+                                    <option value="expense">Expense Only</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="overflow-x-auto w-full">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
+                                        <th class="pb-3 pl-2">Date</th>
+                                        <th class="pb-3">Description</th>
+                                        <th class="pb-3">Category</th>
+                                        <th class="pb-3">Amount</th>
+                                        <th class="pb-3 text-right pr-2">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionTableBody" class="divide-y divide-zinc-100 dark:divide-zinc-800/60 text-sm">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                            <div id="noTransactionsMsg" class="hidden py-8 text-center text-zinc-400 dark:text-zinc-500 flex flex-col items-center gap-2">
+                                <i class="fa-solid fa-folder-open text-2xl"></i>
+                                <span class="text-xs">No transactions match your search/filter</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PAGE -->
+                <div id="pageSettings" class="hidden flex flex-col gap-8 max-w-3xl">
+                    <div class="flex flex-col gap-1">
+                        <h2 class="text-3xl font-bold tracking-tight">Settings</h2>
+                        <p class="text-sm text-zinc-500 dark:text-zinc-400 font-medium">Manage your personal profile and display preferences</p>
+                    </div>
+
+                    <!-- Profile Settings Card -->
+                    <div class="bg-white dark:bg-[#18181b] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 shadow-sm flex flex-col gap-6 transition-colors duration-200">
+                        <h3 class="text-lg font-bold">Profile Details</h3>
+                        <form id="profileForm" class="flex flex-col gap-4 max-w-md">
+                            <div class="flex flex-col gap-1.5">
+                                <label for="settingsUsername" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Display Name</label>
+                                <input type="text" id="settingsUsername" required
+                                    class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                            </div>
+                            <button type="submit" class="self-start bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold py-2.5 px-6 rounded-xl transition text-sm shadow-md">
+                                Save Profile
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Preferences Card -->
+                    <div class="bg-white dark:bg-[#18181b] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 shadow-sm flex flex-col gap-6 transition-colors duration-200">
+                        <h3 class="text-lg font-bold">App Customizations</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Currency -->
+                            <div class="flex flex-col gap-2">
+                                <label for="currencySelector" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Default Currency Symbol</label>
+                                <select id="currencySelector" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                                    <option value="$">USD ($)</option>
+                                    <option value="€">EUR (€)</option>
+                                    <option value="£">GBP (£)</option>
+                                    <option value="₹">INR (₹)</option>
+                                    <option value="¥">JPY (¥)</option>
+                                </select>
+                            </div>
+
+                            <!-- Theme Mode Toggle -->
+                            <div class="flex flex-col justify-end pb-1">
+                                <div class="flex items-center justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-3.5 rounded-xl">
+                                    <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Dark Theme Enabled</span>
+                                    <button id="settingsDarkModeToggle" class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-zinc-200 dark:bg-blue-600">
+                                        <span class="translate-x-0 dark:translate-x-5 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reset card -->
+                    <div class="bg-rose-50/50 dark:bg-rose-950/5 p-6 rounded-2xl border border-rose-100 dark:border-rose-950/30 flex flex-col md:flex-row items-center justify-between gap-4 transition-colors duration-200">
+                        <div class="flex flex-col gap-1">
+                            <h4 class="font-bold text-rose-800 dark:text-rose-400">Danger Zone</h4>
+                            <p class="text-xs text-rose-700/80 dark:text-rose-400/70">Wipe all transactions, theme settings, and saved profile credentials from this browser.</p>
+                        </div>
+                        <button id="dangerResetBtn" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 px-5 rounded-xl transition text-sm shadow-md active:scale-[0.98]">
+                            Wipe Everything
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ADD TRANSACTION MODAL -->
+    <div id="addTransactionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+        <div class="w-full max-w-lg bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl flex flex-col gap-6 relative">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold">Add Transaction</h3>
+                <button id="closeModalBtn" class="w-8 h-8 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <form id="transactionForm" class="flex flex-col gap-4">
+                <!-- Type Selection -->
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="type" value="income" checked class="sr-only peer">
+                        <div class="border border-zinc-200 dark:border-zinc-800 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/50 dark:peer-checked:bg-emerald-950/20 peer-checked:text-emerald-600 dark:peer-checked:text-emerald-400 py-3.5 text-center font-bold text-sm rounded-xl transition">
+                            <i class="fa-solid fa-arrow-trend-up mr-2"></i>Income
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="type" value="expense" class="sr-only peer">
+                        <div class="border border-zinc-200 dark:border-zinc-800 peer-checked:border-rose-500 peer-checked:bg-rose-50/50 dark:peer-checked:bg-rose-950/20 peer-checked:text-rose-600 dark:peer-checked:text-rose-400 py-3.5 text-center font-bold text-sm rounded-xl transition">
+                            <i class="fa-solid fa-arrow-trend-down mr-2"></i>Expense
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Description -->
+                <div class="flex flex-col gap-1.5">
+                    <label for="transDescription" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Description</label>
+                    <input type="text" id="transDescription" required placeholder="e.g., Office Rent, Client Invoice"
+                        class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Amount -->
+                    <div class="flex flex-col gap-1.5">
+                        <label for="transAmount" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Amount</label>
+                        <div class="relative">
+                            <span class="current-currency-symbol absolute left-4 top-1/2 -translate-y-1/2 font-semibold text-zinc-500">$</span>
+                            <input type="number" step="0.01" min="0.01" id="transAmount" required placeholder="0.00"
+                                class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 pl-8 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                        </div>
+                    </div>
+
+                    <!-- Date -->
+                    <div class="flex flex-col gap-1.5">
+                        <label for="transDate" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Date</label>
+                        <input type="date" id="transDate" required
+                            class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                    </div>
+                </div>
+
+                <!-- Category -->
+                <div class="flex flex-col gap-1.5">
+                    <label for="transCategory" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Category</label>
+                    <select id="transCategory" required
+                        class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                        <option value="Food & Dining">Food & Dining</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Recharge & Bills">Recharge & Bills</option>
+                        <option value="Petrol & Auto">Petrol & Auto</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Salary">Salary</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center justify-end gap-3 mt-4">
+                    <button type="button" id="cancelModalBtn" class="bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-semibold py-2.5 px-5 rounded-xl transition text-sm">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-6 rounded-xl transition text-sm shadow-md shadow-blue-500/10">
+                        Save Transaction
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CORE INTERACTION JAVASCRIPT LOGIC -->
+    <script>
+        // State management variables
+        let appState = {
+            userSession: null, // String: username
+            transactions: [],  // Array of transaction objects
+            preferences: {
+                theme: 'dark', // default theme
+                currency: '$'  // default currency symbol
+            }
+        };
+
+        let cashFlowChartInstance = null;
+
+        // Load state from localStorage on init
+        function loadStateFromStorage() {
+            const savedSession = localStorage.getItem('fintrack_session');
+            const savedPrefs = localStorage.getItem('fintrack_prefs');
+            const savedTransactions = localStorage.getItem('fintrack_transactions');
+
+            if (savedSession) {
+                appState.userSession = savedSession;
+            }
+            if (savedPrefs) {
+                appState.preferences = JSON.parse(savedPrefs);
+            }
+            if (savedTransactions) {
+                appState.transactions = JSON.parse(savedTransactions);
+            }
+        }
+
+        // Save preferences & transactions to localStorage
+        function saveStateToStorage() {
+            if (appState.userSession) {
+                localStorage.setItem('fintrack_session', appState.userSession);
+            } else {
+                localStorage.removeItem('fintrack_session');
+            }
+            localStorage.setItem('fintrack_prefs', JSON.stringify(appState.preferences));
+            localStorage.setItem('fintrack_transactions', JSON.stringify(appState.transactions));
+        }
+
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('usernameInput');
+        const appContainer = document.getElementById('appContainer');
+        const logoutBtn = document.getElementById('logoutBtn');
+        
+        // Navigation & Page Elements
+        const navDashboard = document.getElementById('navDashboard');
+        const navSettings = document.getElementById('navSettings');
+        const pageDashboard = document.getElementById('pageDashboard');
+        const pageSettings = document.getElementById('pageSettings');
+        const pageTitle = document.getElementById('pageTitle');
+        const headerUsername = document.getElementById('headerUsername');
+
+        // Cards Elements
+        const cardBalance = document.getElementById('cardBalance');
+        const cardIncome = document.getElementById('cardIncome');
+        const cardExpense = document.getElementById('cardExpense');
+        const cardTransactions = document.getElementById('cardTransactions');
+
+        // Preference Elements
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const settingsDarkModeToggle = document.getElementById('settingsDarkModeToggle');
+        const resetDataBtn = document.getElementById('resetDataBtn');
+        const dangerResetBtn = document.getElementById('dangerResetBtn');
+        const currencySelector = document.getElementById('currencySelector');
+        const settingsUsername = document.getElementById('settingsUsername');
+        const profileForm = document.getElementById('profileForm');
+
+        // Modal Elements
+        const addTransactionModal = document.getElementById('addTransactionModal');
+        const openModalBtn = document.getElementById('openModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelModalBtn = document.getElementById('cancelModalBtn');
+        const transactionForm = document.getElementById('transactionForm');
+        const transDateInput = document.getElementById('transDate');
+
+        // Table & Search/Filter Elements
+        const transactionTableBody = document.getElementById('transactionTableBody');
+        const noTransactionsMsg = document.getElementById('noTransactionsMsg');
+        const tableSearch = document.getElementById('tableSearch');
+        const tableFilter = document.getElementById('tableFilter');
+
+        // Helper: format currency amounts
+        function formatAmount(val) {
+            return `${appState.preferences.currency}${parseFloat(val).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        // Apply dark/light classes to HTML/body
+        function applyTheme() {
+            if (appState.preferences.theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                darkModeToggle.querySelector('span').className = 'translate-x-5 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out';
+                settingsDarkModeToggle.querySelector('span').className = 'translate-x-5 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out';
+            } else {
+                document.documentElement.classList.remove('dark');
+                darkModeToggle.querySelector('span').className = 'translate-x-0 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out';
+                settingsDarkModeToggle.querySelector('span').className = 'translate-x-0 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out';
+            }
+        }
+
+        // Toggle Theme
+        function toggleTheme() {
+            appState.preferences.theme = appState.preferences.theme === 'dark' ? 'light' : 'dark';
+            saveStateToStorage();
+            applyTheme();
+            renderChart(); // Re-render chart to update grid & text colors
+        }
+
+        // Set active view page
+        function showPage(pageId) {
+            if (pageId === 'dashboard') {
+                pageDashboard.classList.remove('hidden');
+                pageSettings.classList.add('hidden');
+                pageTitle.innerText = 'Enterprise Overview';
+                navDashboard.className = 'flex items-center gap-3.5 w-full px-4 py-3 rounded-xl font-semibold text-sm transition text-left bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400';
+                navSettings.className = 'flex items-center gap-3.5 w-full px-4 py-3 rounded-xl font-semibold text-sm transition text-left text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/40';
+            } else {
+                pageDashboard.classList.add('hidden');
+                pageSettings.classList.remove('hidden');
+                pageTitle.innerText = 'System Configuration';
+                navSettings.className = 'flex items-center gap-3.5 w-full px-4 py-3 rounded-xl font-semibold text-sm transition text-left bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400';
+                navDashboard.className = 'flex items-center gap-3.5 w-full px-4 py-3 rounded-xl font-semibold text-sm transition text-left text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/40';
+            }
+        }
+
+        // Update Stat Cards & Current Currency Symbols in form
+        function updateStats() {
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            appState.transactions.forEach(t => {
+                const amt = parseFloat(t.amount) || 0;
+                if (t.type === 'income') {
+                    totalIncome += amt;
+                } else {
+                    totalExpense += amt;
+                }
+            });
+
+            const currentBalance = totalIncome - totalExpense;
+
+            cardBalance.innerText = formatAmount(currentBalance);
+            cardIncome.innerText = formatAmount(totalIncome);
+            cardExpense.innerText = formatAmount(totalExpense);
+            cardTransactions.innerText = appState.transactions.length;
+
+            // Form label updates
+            document.querySelectorAll('.current-currency-symbol').forEach(el => {
+                el.innerText = appState.preferences.currency;
+            });
+        }
+
+        // Render & Update Chart.js Instance
+        function renderChart() {
+            const chartCanvas = document.getElementById('cashFlowChart');
+            if (!chartCanvas) return;
+
+            // Prepare dynamic data grouped by date
+            const groupedData = {};
+            appState.transactions.forEach(t => {
+                const d = t.date;
+                if (!groupedData[d]) {
+                    groupedData[d] = { income: 0, expense: 0 };
+                }
+                const amt = parseFloat(t.amount) || 0;
+                if (t.type === 'income') {
+                    groupedData[d].income += amt;
+                } else {
+                    groupedData[d].expense += amt;
+                }
+            });
+
+            // Sort dates chronologically
+            const sortedDates = Object.keys(groupedData).sort((a, b) => new Date(a) - new Date(b));
+            
+            // Limit to last 7 days of activity to prevent visual clutter
+            const displayDates = sortedDates.slice(-7);
+            const incomes = displayDates.map(d => groupedData[d].income);
+            const expenses = displayDates.map(d => groupedData[d].expense);
+
+            // Chart theming colors based on current mode
+            const isDark = appState.preferences.theme === 'dark';
+            const gridColor = isDark ? '#27272a' : '#f4f4f5';
+            const textColor = isDark ? '#a1a1aa' : '#71717a';
+
+            if (cashFlowChartInstance) {
+                cashFlowChartInstance.destroy();
+            }
+
+            const ctx = chartCanvas.getContext('2d');
+            cashFlowChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: displayDates.length > 0 ? displayDates : ['No Data'],
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: displayDates.length > 0 ? incomes : [0],
+                            backgroundColor: '#10b981', // Tailwind emerald-500
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Expenses',
+                            data: displayDates.length > 0 ? expenses : [0],
+                            backgroundColor: '#f43f5e', // Tailwind rose-500
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: gridColor },
+                            ticks: { color: textColor }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textColor }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { color: textColor, boxWidth: 12, usePointStyle: true }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Transaction Table Rows with Search & Filter
+        function renderTable() {
+            transactionTableBody.innerHTML = '';
+            
+            const searchTerm = tableSearch.value.toLowerCase().trim();
+            const filterType = tableFilter.value;
+
+            const filtered = appState.transactions.filter(t => {
+                const matchesSearch = t.description.toLowerCase().includes(searchTerm) || 
+                                      t.category.toLowerCase().includes(searchTerm);
+                const matchesFilter = filterType === 'all' || t.type === filterType;
+                return matchesSearch && matchesFilter;
+            });
+
+            // Sort transactions: newest dates first
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filtered.length === 0) {
+                noTransactionsMsg.classList.remove('hidden');
+            } else {
+                noTransactionsMsg.classList.add('hidden');
+            }
+
+            filtered.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-zinc-100 dark:border-zinc-800/40 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition';
+                
+                const amtClass = t.type === 'income' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-rose-600 dark:text-rose-400 font-bold';
+                const amtSign = t.type === 'income' ? '+' : '-';
+
+                tr.innerHTML = `
+                    <td class="py-3.5 pl-2 font-medium">${t.date}</td>
+                    <td class="py-3.5 font-medium text-zinc-900 dark:text-zinc-100">${t.description}</td>
+                    <td class="py-3.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-300">
+                            ${t.category}
+                        </span>
+                    </td>
+                    <td class="py-3.5 ${amtClass}">${amtSign}${formatAmount(t.amount)}</td>
+                    <td class="py-3.5 text-right pr-2">
+                        <button onclick="deleteTransaction(${t.id})" class="text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/20 transition">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                transactionTableBody.appendChild(tr);
+            });
+        }
+
+        // Delete a transaction from state & storage
+        window.deleteTransaction = function(id) {
+            appState.transactions = appState.transactions.filter(t => t.id !== id);
+            saveStateToStorage();
+            masterRefresh();
+        };
+
+        // Master Refresh Function
+        function masterRefresh() {
+            updateStats();
+            renderTable();
+            renderChart();
+        }
+
+        // Reset All Application Data
+        function resetAllData() {
+            if (confirm('Are you absolutely sure you want to reset all financial transactions and settings? This cannot be undone.')) {
+                appState.transactions = [];
+                appState.preferences = { theme: 'dark', currency: '$' };
+                saveStateToStorage();
+                
+                // Prefill form inputs
+                currencySelector.value = '$';
+                settingsUsername.value = appState.userSession || 'zaidsayyed';
+
+                applyTheme();
+                masterRefresh();
+                showPage('dashboard');
+            }
+        }
+
+        // Session Setup: Login View vs Dashboard View
+        function checkSession() {
+            if (appState.userSession) {
+                loginScreen.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                headerUsername.innerText = appState.userSession;
+                settingsUsername.value = appState.userSession;
+                masterRefresh();
+            } else {
+                loginScreen.classList.remove('hidden');
+                appContainer.classList.add('hidden');
+            }
+        }
+
+        // Submit Login Form
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = usernameInput.value.trim();
+            if (val) {
+                appState.userSession = val;
+                saveStateToStorage();
+                checkSession();
+            }
+        });
+
+        // Logout
+        logoutBtn.addEventListener('click', () => {
+            appState.userSession = null;
+            saveStateToStorage();
+            checkSession();
+        });
+
+        // Modal triggers
+        openModalBtn.addEventListener('click', () => {
+            // Set date default to today
+            const today = new Date().toISOString().split('T')[0];
+            transDateInput.value = today;
+            addTransactionModal.classList.remove('hidden');
+        });
+
+        function closeModal() {
+            addTransactionModal.classList.add('hidden');
+            transactionForm.reset();
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        cancelModalBtn.addEventListener('click', closeModal);
+        
+        // Close modal when clicking background overlay
+        addTransactionModal.addEventListener('click', (e) => {
+            if (e.target === addTransactionModal) {
+                closeModal();
+            }
+        });
+
+        // Add Transaction Submit
+        transactionForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const type = transactionForm.elements['type'].value;
+            const description = document.getElementById('transDescription').value.trim();
+            const amount = parseFloat(document.getElementById('transAmount').value);
+            const date = document.getElementById('transDate').value;
+            const category = document.getElementById('transCategory').value;
+
+            if (!description || isNaN(amount) || amount <= 0 || !date || !category) {
+                alert('Please complete all form fields with valid values.');
+                return;
+            }
+
+            const newTx = {
+                id: Date.now(),
+                type,
+                description,
+                amount,
+                date,
+                category
+            };
+
+            appState.transactions.push(newTx);
+            saveStateToStorage();
+            masterRefresh();
+            closeModal();
+        });
+
+        // Update Profile settings
+        profileForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = settingsUsername.value.trim();
+            if (val) {
+                appState.userSession = val;
+                headerUsername.innerText = val;
+                saveStateToStorage();
+                alert('Profile updated successfully!');
+            }
+        });
+
+        // Settings Controls & Listeners
+        currencySelector.addEventListener('change', (e) => {
+            appState.preferences.currency = e.target.value;
+            saveStateToStorage();
+            masterRefresh();
+        });
+
+        // Sidebar Navigation
+        navDashboard.addEventListener('click', () => showPage('dashboard'));
+        navSettings.addEventListener('click', () => showPage('settings'));
+
+        // Theme toggles
+        darkModeToggle.addEventListener('click', toggleTheme);
+        settingsDarkModeToggle.addEventListener('click', toggleTheme);
+
+        // Reset toggles
+        resetDataBtn.addEventListener('click', resetAllData);
+        dangerResetBtn.addEventListener('click', resetAllData);
+
+        // Search & Filter Events
+        tableSearch.addEventListener('input', renderTable);
+        tableFilter.addEventListener('change', renderTable);
+
+        // Initial setup execution
+        loadStateFromStorage();
+        applyTheme();
+        checkSession();
+
+        // Populate preference controls from storage
+        currencySelector.value = appState.preferences.currency || '$';
+    </script>
+</body>
+</html>
